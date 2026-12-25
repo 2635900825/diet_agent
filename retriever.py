@@ -1,3 +1,5 @@
+import re
+
 import chromadb
 
 from bm25_index import BM25Index
@@ -8,9 +10,12 @@ COLLECTION_NAME = "diet_kb_mixed"
 FETCH_MULTIPLIER = 3                      # legacy vector-only mode
 TYPE_BONUS = {"guide": 0.25, "news": 0.05, "wechat": 0.0}
 
-# Hybrid scoring weights. Both signals are min-max normalized over the corpus.
-VECTOR_WEIGHT = 0.60
-BM25_WEIGHT = 0.40
+# Hybrid scoring weights. Signals are normalized over the corpus/query.
+VECTOR_WEIGHT = 0.50
+BM25_WEIGHT = 0.50
+TITLE_WEIGHT = 0.05
+
+_SOURCE_PREFIX_RE = re.compile(r"^[a-z]+_\d+_")
 
 client = chromadb.PersistentClient(path=CHROMA_PATH)
 collection = client.get_or_create_collection(COLLECTION_NAME)
@@ -28,11 +33,15 @@ def _get_bm25_state():
         ids = data["ids"]
         docs = data["documents"]
         metas = data["metadatas"]
+        source_names = sorted({m.get("source", "") for m in metas if m.get("source")})
+        title_docs = [_SOURCE_PREFIX_RE.sub("", s).replace("_", " ") for s in source_names]
         _bm25_state = {
             "ids": ids,
             "docs": docs,
             "metas": metas,
             "index": BM25Index(ids, docs),
+            "title_index": BM25Index(source_names, title_docs),
+            "title_pos": {src: i for i, src in enumerate(source_names)},
         }
     return _bm25_state
 
@@ -122,10 +131,19 @@ def _retrieve_hybrid(query, n_results):
     else:
         bm25_norm = [0.0] * len(bm25_scores)
 
+    # Title signal: matches between query terms and the source article title.
+    title_scores = state["title_index"].scores(query)
+    max_title = max(title_scores) if len(title_scores) else 0.0
+
     scored = []
     for doc, meta, sim, bn in zip(docs, metas, dense_sims, bm25_norm):
+        src = meta.get("source", "")
+        if max_title > 0 and src in state["title_pos"]:
+            title_norm = max(0.0, float(title_scores[state["title_pos"][src]])) / max_title
+        else:
+            title_norm = 0.0
         bonus = TYPE_BONUS.get(meta.get("source_type", ""), 0.0)
-        score = VECTOR_WEIGHT * sim + BM25_WEIGHT * bn + bonus
+        score = VECTOR_WEIGHT * sim + BM25_WEIGHT * bn + TITLE_WEIGHT * title_norm + bonus
         scored.append((score, doc, meta))
 
     scored.sort(key=lambda x: x[0], reverse=True)

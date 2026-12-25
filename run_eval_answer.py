@@ -4,6 +4,7 @@ import sys
 from llm_client import call_model
 from retriever import retrieve
 from prompts import RAG_SYSTEM_PROMPT
+from citation_format import format_context
 
 N_RESULTS = 5
 MODE = sys.argv[1] if len(sys.argv) > 1 else "hybrid"
@@ -14,9 +15,7 @@ with open("eval_questions.json", "r", encoding="utf-8") as f:
 
 
 def build_messages(query, hits):
-    context = "\n\n".join(
-        f"[来源：{meta['source']}]\n{doc}" for doc, meta in hits
-    )
+    context = format_context(hits)
     return [
         {"role": "system", "content": RAG_SYSTEM_PROMPT},
         {"role": "user", "content": f"参考资料：\n{context}\n\n问题：{query}"},

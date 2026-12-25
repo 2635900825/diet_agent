@@ -9,6 +9,9 @@
 | `eval_food_real.json` | 食物热量开发集，32 条 | 合成开发集，用来反复调试 |
 | `eval_food_holdout.json` | 曾作为保留集，20 条 | 首次 18/20 暴露 2 个问题；修复后重跑 20/20，**已参与调优，不再是严格盲测集**，保留为回归 |
 | `eval_retrieval_extra.json` | 术语型检索抽查，8 条 | 人工构造的补充抽查 |
+| `eval_retrieval_v2_dev.json` | 文档检索第二轮开发集，30 题 | 人工构造，用来调权重 |
+| `eval_retrieval_v2_holdout.json` | 文档检索第二轮合成保留集，20 题 | 来源尽量与开发集不重叠；曾先记录基线（hybrid Top-1 16/20），之后只做最终复测，**非真实盲测** |
+| `eval_questions_v2.json` | 文档回答层扩展，16 题 | 人工构造，检查关键词和来源 |
 | `logs/interactions.jsonl` | 真实使用记录（本轮新增） | 从现在开始本地积累 |
 | `run_eval_meal_memory.py` | 多轮餐次记忆端到端脚本（39 项检查，含 v2 纠正/删除/开关/重复/追加） | 本轮新增回归 |
 
@@ -63,3 +66,11 @@ python review_interaction_logs.py --export logs/review_queue.jsonl --unlabeled-o
 - 多轮餐次记忆：跨轮累计今天吃过的食物、纠正份量并重算；
 - 文档 RAG：扩展检索评测（现为 10+8 题）并做回答正确性的盲评；
 - 召回与回答分层报告：检索命中不等于回答正确，需要分别统计。
+
+## 文档 RAG 第二轮（v2）
+
+- 新检索评测：`python run_eval_retrieval_v2.py eval_retrieval_v2_dev.json --modes vector,bm25,hybrid`
+- 合成保留集：`python run_eval_retrieval_v2.py eval_retrieval_v2_holdout.json --modes hybrid`
+- 回答层：`python run_eval_answer_v2.py`
+- 当前混合权重：`0.5 向量 + 0.5 BM25 + 0.05 标题BM25 + 来源奖励`。
+- 发布日期：`enrich_document_dates.py --apply` 已给现有 268 个文档块写入 metadata；已知日期 223 块，来源不明留空。日期只用于显示和提示，不参与排序（实测排序加权会让旧回归退化）。

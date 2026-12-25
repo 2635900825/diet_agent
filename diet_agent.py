@@ -18,6 +18,7 @@ from interaction_logger import (
 )
 from config import DEBUG, MEAL_MEMORY_ENABLED
 from ollama_check import check_ollama_ready
+from citation_format import format_context, format_sources_full, format_sources_short
 from meal_store import (
     add_records_from_result,
     delete_record,
@@ -468,9 +469,7 @@ def main():
             )
             continue
 
-        context = "\n\n".join(
-            f"[来源：{meta['source']}]\n{doc}" for doc, meta in hits
-        )
+        context = format_context(hits)
 
         # 4. 组装工作记忆
         recent.append({"role": "user", "content": query})
@@ -490,8 +489,10 @@ def main():
         _debug(f"[耗时] 回答生成 {time.perf_counter() - model_t0:.2f}s，回答 {len(answer)} 字")
         print(f"助手：{answer}")
 
-        sources = sorted(set(meta["source"] for _, meta in hits))
-        print(f"  [来源] {' | '.join(sources)}\n")
+        if DEBUG:
+            print(f"  [来源] {format_sources_full(hits)}\n")
+        else:
+            print(f"  [来源] {format_sources_short(hits)}\n")
 
         recent.append({"role": "assistant", "content": answer})
 

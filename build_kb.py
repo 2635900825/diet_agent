@@ -9,6 +9,7 @@ from fetcher import fetch_article
 from deduplicator import is_duplicate
 from quality_gate import quality_gate
 from ingest_tracker import load_ingested, add_ingested
+from doc_dates import infer_published
 
 ARTICLES_DIR = "articles_dirty"
 COLLECTION_NAME = "diet_kb_mixed"
@@ -54,7 +55,7 @@ def parse_source_type(filename):
     return filename.split("_")[0].lower()
 
 
-def add_chunks(chunks, source_name, source_type, url, idx_prefix):
+def add_chunks(chunks, source_name, source_type, url, idx_prefix, published=""):
     kept = [c for c in chunks if len(c.strip()) >= MIN_CHUNK_LEN]
     for j, chunk in enumerate(kept):
         all_chunks.append(chunk)
@@ -63,11 +64,12 @@ def add_chunks(chunks, source_name, source_type, url, idx_prefix):
             "source": source_name,
             "source_type": source_type,
             "url": url,
+            "published": published or "",
         })
     return kept
 
 
-def process_article(cleaned, source_name, source_type, url, idx_prefix):
+def process_article(cleaned, source_name, source_type, url, idx_prefix, published=""):
     """质量门 → 去重 → 切块 → 追加。返回保留块数，0 表示被拒。"""
     ok, reason = quality_gate(cleaned, source_type)
     if not ok:
@@ -80,7 +82,7 @@ def process_article(cleaned, source_name, source_type, url, idx_prefix):
     seen_texts.append(cleaned)
 
     chunks = split_text(cleaned)
-    kept = add_chunks(chunks, source_name, source_type, url, idx_prefix)
+    kept = add_chunks(chunks, source_name, source_type, url, idx_prefix, published=published)
     print(f"{source_name}: 清洗 {len(cleaned)} 字，切 {len(chunks)} 块，保留 {len(kept)} 块")
     return len(kept)
 
@@ -106,18 +108,23 @@ for filename in sorted(os.listdir(ARTICLES_DIR)):
     cleaned, _ = clean_article(raw)
     source_name = filename.replace(".txt", "")
     source_type = parse_source_type(filename)
-    process_article(cleaned, source_name, source_type, "", filename)
+    published, _ = infer_published("", raw)
+    process_article(cleaned, source_name, source_type, "", filename, published=published)
 
 # 源 2：URL 抓取（手动 + 自动）
 successful_auto_urls = set()
 for idx, item in enumerate(URL_LIST):
-    raw, _ = fetch_article(item["url"])
+    raw, fetched_meta = fetch_article(item["url"])
     if raw is None:
         print(f"[跳过] {item['source_name']} 抓取失败")
         continue
     cleaned, _ = clean_article(raw)
+    published, _ = infer_published(
+        item["url"], raw, fetched_meta.get("date") if fetched_meta else None
+    )
     kept_count = process_article(
-        cleaned, item["source_name"], item["source_type"], item["url"], f"url{idx}"
+        cleaned, item["source_name"], item["source_type"], item["url"], f"url{idx}",
+        published=published,
     )
     if kept_count > 0:
         successful_auto_urls.add(item["url"])

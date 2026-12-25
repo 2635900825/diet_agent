@@ -6,7 +6,7 @@
 
 ## 功能
 
-- **减脂文档 RAG**：对指南、新闻、科普文章做检索和问答；向量检索 + BM25 混合检索，带来源标注。
+- **减脂文档 RAG**：对指南、新闻、科普文章做检索和问答；向量 + BM25 混合检索 + 来源标题词面加成，带发布日期和可追溯来源。
 - **食物热量估算**：内置 1677 条食物成分数据；支持常见数量、克/斤/两/个/块/碗/杯/毫升等单位，按份量计算热量并给出算式。
 - **复杂问句解析**：由本地 `qwen2.5:7b` 抽取食物、数量、单位、日期、餐次，再由 Python 校验和计算热量（模型不负责算数）。
 - **多轮对话**：支持简单追问（例如“那200克呢”）。
@@ -138,7 +138,7 @@ python review_interaction_logs.py --export logs/review_queue.jsonl --unlabeled-o
 
 ## 数据文件
 
-- `chroma_db/`：预构建向量库（约 35 MB），包含文档知识库 268 块与食物成分库 1677 条。
+- `chroma_db/`：预构建向量库（约 35 MB），包含文档知识库 268 块与食物成分库 1677 条；文档 metadata 含 `published`（可确定时）和 `published_source`。
 - `food_composition_full.csv`：食物成分表源数据（用于 `food_ingest.py` 重建）。
 - `articles_dirty/`、`articles/`：知识库文档文本。
 - `logs/`：运行时生成，已在 `.gitignore` 中忽略。
@@ -163,6 +163,11 @@ python run_eval_food_real.py eval_food_holdout.json
 # 术语型检索抽查
 python run_eval_retrieval_extra.py
 
+# 文档 RAG 第二轮扩展评测（30题开发 + 20题合成保留）
+python run_eval_retrieval_v2.py eval_retrieval_v2_dev.json --modes vector,bm25,hybrid
+python run_eval_retrieval_v2.py eval_retrieval_v2_holdout.json --modes hybrid
+python run_eval_answer_v2.py
+
 # 多轮餐次记忆端到端评测
 python run_eval_meal_memory.py
 ```
@@ -185,6 +190,9 @@ prompts.py              RAG 系统提示词
 interaction_logger.py   本地日志 / 反馈事件
 review_interaction_logs.py  日志汇总 / 导出
 meal_store.py           多轮餐次记录 / 日期餐次汇总 / undo
+citation_format.py      文档引用（日期 + URL）格式化
+doc_dates.py            发布日期抽取规则
+enrich_document_dates.py 给现有 Chroma 文档补 published metadata
 ollama_check.py         启动时检查 Ollama 与模型
 config.py               路径、模型与环境变量
 EVALUATION_PROTOCOL.md  评测文件定位与盲测流程

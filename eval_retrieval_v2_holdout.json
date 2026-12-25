@@ -1,0 +1,162 @@
+[
+  {
+    "id": "h01",
+    "type": "paraphrase",
+    "question": "冬天为什么更适合减肥？",
+    "expected_source": [
+      "guide_006_"
+    ]
+  },
+  {
+    "id": "h02",
+    "type": "list",
+    "question": "冬天怎样科学减肥？",
+    "expected_source": [
+      "guide_006_"
+    ]
+  },
+  {
+    "id": "h03",
+    "type": "list",
+    "question": "春节之后为什么容易胖？",
+    "expected_source": [
+      "guide_008_"
+    ]
+  },
+  {
+    "id": "h04",
+    "type": "term",
+    "question": "节后吃的“一个吃饭公式”是什么？",
+    "expected_source": [
+      "guide_008_"
+    ]
+  },
+  {
+    "id": "h05",
+    "type": "list",
+    "question": "《中国居民膳食指南（2016）》的核心推荐有哪些？",
+    "expected_source": [
+      "guide_081_"
+    ]
+  },
+  {
+    "id": "h06",
+    "type": "paraphrase",
+    "question": "不吃主食会让人发胖吗，肥胖是主食的错吗？",
+    "expected_source": [
+      "guide_081_"
+    ]
+  },
+  {
+    "id": "h07",
+    "type": "paraphrase",
+    "question": "学龄儿童肥胖会影响运动能力吗？",
+    "expected_source": [
+      "guide_037_"
+    ]
+  },
+  {
+    "id": "h08",
+    "type": "term",
+    "question": "肥胖对同学们的身心健康有什么影响？",
+    "expected_source": [
+      "guide_037_"
+    ]
+  },
+  {
+    "id": "h09",
+    "type": "term",
+    "question": "儿童青少年肥胖防控实施方案由哪些部门制定？",
+    "expected_source": [
+      "guide_107_"
+    ]
+  },
+  {
+    "id": "h10",
+    "type": "term",
+    "question": "儿童青少年肥胖防控实施方案的全国目标是什么？",
+    "expected_source": [
+      "guide_107_"
+    ]
+  },
+  {
+    "id": "h11",
+    "type": "term",
+    "question": "《中国食物与营养发展纲要》把哪些人列为营养改善重点人群？",
+    "expected_source": [
+      "guide_113_"
+    ]
+  },
+  {
+    "id": "h12",
+    "type": "term",
+    "question": "BMJ研究显示中国贫困农村儿童营养状况怎么改善了？",
+    "expected_source": [
+      "guide_124_"
+    ]
+  },
+  {
+    "id": "h13",
+    "type": "term",
+    "question": "开展营养标准宣贯培训有什么意义？",
+    "expected_source": [
+      "guide_139_"
+    ]
+  },
+  {
+    "id": "h14",
+    "type": "term",
+    "question": "脂肪细胞会分泌什么激素来抑制食欲？",
+    "expected_source": [
+      "wechat_01_"
+    ]
+  },
+  {
+    "id": "h15",
+    "type": "paraphrase",
+    "question": "吸脂或者极端节食后为什么容易反弹？",
+    "expected_source": [
+      "wechat_01_"
+    ]
+  },
+  {
+    "id": "h16",
+    "type": "paraphrase",
+    "question": "瘦不下来的真正原因是什么？",
+    "expected_source": [
+      "wechat_02_"
+    ]
+  },
+  {
+    "id": "h17",
+    "type": "list",
+    "question": "打减肥针可能出现哪些不良反应？",
+    "expected_source": [
+      "news_06_"
+    ]
+  },
+  {
+    "id": "h18",
+    "type": "term",
+    "question": "替尔泊肽适合哪些成人使用？",
+    "expected_source": [
+      "news_06_"
+    ]
+  },
+  {
+    "id": "h19",
+    "type": "paraphrase",
+    "question": "中老年人适度超重会更长寿吗？",
+    "expected_source": [
+      "news_07_"
+    ]
+  },
+  {
+    "id": "h20",
+    "type": "numeric",
+    "question": "老年人适宜的BMI范围是多少？",
+    "expected_source": [
+      "news_07_"
+    ]
+  }
+]

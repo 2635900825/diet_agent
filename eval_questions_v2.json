@@ -1,0 +1,196 @@
+[
+  {
+    "id": "d03",
+    "type": "numeric",
+    "question": "《中国儿童营养与健康状况地图集》显示6至17岁儿童超重肥胖率是多少？",
+    "expected_source": [
+      "guide_032_"
+    ],
+    "expected_keywords": [
+      "26.5"
+    ]
+  },
+  {
+    "id": "d05",
+    "type": "numeric",
+    "question": "电脑为媒介的青春期肥胖营养干预综述纳入了多少篇文章？",
+    "expected_source": [
+      "guide_042_"
+    ],
+    "expected_keywords": [
+      "15"
+    ]
+  },
+  {
+    "id": "d09",
+    "type": "numeric",
+    "question": "2013年我国6岁以下儿童超重率是多少？",
+    "expected_source": [
+      "guide_054_",
+      "guide_043_"
+    ],
+    "expected_keywords": [
+      "8.4"
+    ]
+  },
+  {
+    "id": "d11",
+    "type": "paraphrase",
+    "question": "想靠多吃肉来减肥，可能有什么副作用？",
+    "expected_source": [
+      "guide_060_"
+    ],
+    "expected_keywords": [
+      "肾",
+      "脂肪"
+    ]
+  },
+  {
+    "id": "d13",
+    "type": "term",
+    "question": "不吃主食为什么短期体重会快速下降？",
+    "expected_source": [
+      "guide_013_"
+    ],
+    "expected_keywords": [
+      "糖原",
+      "水"
+    ]
+  },
+  {
+    "id": "d14",
+    "type": "numeric",
+    "question": "减肥时每天蛋白质吃多少比较合适？",
+    "expected_source": [
+      "guide_063_"
+    ],
+    "expected_keywords": [
+      "75"
+    ]
+  },
+  {
+    "id": "d19",
+    "type": "term",
+    "question": "在外就餐的营养特点是什么？",
+    "expected_source": [
+      "guide_083_"
+    ],
+    "expected_keywords": [
+      "动物性菜肴",
+      "蔬菜少",
+      "主食少",
+      "油、盐、糖"
+    ]
+  },
+  {
+    "id": "d21",
+    "type": "term",
+    "question": "超慢跑的“小低高”指什么？",
+    "expected_source": [
+      "guide_017_"
+    ],
+    "expected_keywords": [
+      "小步幅",
+      "低心率",
+      "高步频"
+    ]
+  },
+  {
+    "id": "d23",
+    "type": "numeric",
+    "question": "世界卫生组织建议成年人每天吃糖不超过多少克？",
+    "expected_source": [
+      "guide_015_"
+    ],
+    "expected_keywords": [
+      "50",
+      "25"
+    ]
+  },
+  {
+    "id": "d24",
+    "type": "numeric",
+    "question": "食品标注低糖，每100克添加糖要低于多少克？",
+    "expected_source": [
+      "guide_015_"
+    ],
+    "expected_keywords": [
+      "5克",
+      "5 g",
+      "5g"
+    ]
+  },
+  {
+    "id": "d29",
+    "type": "term",
+    "question": "儿童青少年的隐性饥饿是什么意思？",
+    "expected_source": [
+      "guide_018_"
+    ],
+    "expected_keywords": [
+      "营养不均衡",
+      "维生素",
+      "矿物质"
+    ]
+  },
+  {
+    "id": "d30",
+    "type": "term",
+    "question": "儿童青少年肥胖防控实施方案提出的全国目标是什么？",
+    "expected_source": [
+      "guide_107_"
+    ],
+    "expected_keywords": [
+      "70%",
+      "70％"
+    ]
+  },
+  {
+    "id": "h01",
+    "type": "paraphrase",
+    "question": "冬天为什么更适合减肥？",
+    "expected_source": [
+      "guide_006_"
+    ],
+    "expected_keywords": [
+      "棕色脂肪"
+    ]
+  },
+  {
+    "id": "h05",
+    "type": "list",
+    "question": "《中国居民膳食指南（2016）》的核心推荐有哪些？",
+    "expected_source": [
+      "guide_081_"
+    ],
+    "expected_keywords": [
+      "食物多样",
+      "谷类为主"
+    ]
+  },
+  {
+    "id": "h14",
+    "type": "term",
+    "question": "脂肪细胞会分泌什么激素来抑制食欲？",
+    "expected_source": [
+      "wechat_01_"
+    ],
+    "expected_keywords": [
+      "瘦素"
+    ]
+  },
+  {
+    "id": "h17",
+    "type": "list",
+    "question": "打减肥针可能出现哪些不良反应？",
+    "expected_source": [
+      "news_06_"
+    ],
+    "expected_keywords": [
+      "恶心",
+      "呕吐",
+      "胰腺炎",
+      "低血糖"
+    ]
+  }
+]

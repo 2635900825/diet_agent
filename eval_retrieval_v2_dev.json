@@ -1,0 +1,248 @@
+[
+  {
+    "id": "d01",
+    "type": "numeric",
+    "question": "肥胖的遗传因素大约占多大比例？",
+    "expected_source": [
+      "guide_030_"
+    ]
+  },
+  {
+    "id": "d02",
+    "type": "list",
+    "question": "哪些社会环境因素会促进肥胖？",
+    "expected_source": [
+      "guide_030_"
+    ]
+  },
+  {
+    "id": "d03",
+    "type": "numeric",
+    "question": "《中国儿童营养与健康状况地图集》显示6至17岁儿童超重肥胖率是多少？",
+    "expected_source": [
+      "guide_032_"
+    ]
+  },
+  {
+    "id": "d04",
+    "type": "term",
+    "question": "《萌娃“轻”计划》这本书主要讲什么？",
+    "expected_source": [
+      "guide_032_"
+    ]
+  },
+  {
+    "id": "d05",
+    "type": "numeric",
+    "question": "电脑为媒介的青春期肥胖营养干预综述纳入了多少篇文章？",
+    "expected_source": [
+      "guide_042_"
+    ]
+  },
+  {
+    "id": "d06",
+    "type": "term",
+    "question": "以电脑为媒介的青春期肥胖营养干预有哪些方式？",
+    "expected_source": [
+      "guide_042_"
+    ]
+  },
+  {
+    "id": "d07",
+    "type": "term",
+    "question": "肥胖的医学定义是什么？",
+    "expected_source": [
+      "guide_043_"
+    ]
+  },
+  {
+    "id": "d08",
+    "type": "list",
+    "question": "肥胖会增加哪些疾病的风险？",
+    "expected_source": [
+      "guide_043_",
+      "guide_061_"
+    ]
+  },
+  {
+    "id": "d09",
+    "type": "numeric",
+    "question": "2013年我国6岁以下儿童超重率是多少？",
+    "expected_source": [
+      "guide_054_",
+      "guide_043_"
+    ]
+  },
+  {
+    "id": "d10",
+    "type": "numeric",
+    "question": "2012年我国6-17岁儿童青少年肥胖率是多少？",
+    "expected_source": [
+      "guide_054_",
+      "guide_043_"
+    ]
+  },
+  {
+    "id": "d11",
+    "type": "paraphrase",
+    "question": "想靠多吃肉来减肥，可能有什么副作用？",
+    "expected_source": [
+      "guide_060_"
+    ]
+  },
+  {
+    "id": "d12",
+    "type": "paraphrase",
+    "question": "合理减肥的误区里，为什么减肥不等于只减体重？",
+    "expected_source": [
+      "guide_061_",
+      "guide_062_"
+    ]
+  },
+  {
+    "id": "d13",
+    "type": "term",
+    "question": "不吃主食为什么短期体重会快速下降？",
+    "expected_source": [
+      "guide_013_"
+    ]
+  },
+  {
+    "id": "d14",
+    "type": "numeric",
+    "question": "减肥时每天蛋白质吃多少比较合适？",
+    "expected_source": [
+      "guide_063_"
+    ]
+  },
+  {
+    "id": "d15",
+    "type": "paraphrase",
+    "question": "过节胖了三五斤，要不要马上突击减肥？",
+    "expected_source": [
+      "guide_075_"
+    ]
+  },
+  {
+    "id": "d16",
+    "type": "numeric",
+    "question": "节后恢复体重，每周减多少公斤比较合适？",
+    "expected_source": [
+      "guide_075_",
+      "guide_04_",
+      "guide_06_"
+    ]
+  },
+  {
+    "id": "d17",
+    "type": "list",
+    "question": "运动减肥有哪些常见的借口？",
+    "expected_source": [
+      "guide_082_"
+    ]
+  },
+  {
+    "id": "d18",
+    "type": "paraphrase",
+    "question": "太忙没时间运动，还能怎么活动？",
+    "expected_source": [
+      "guide_082_"
+    ]
+  },
+  {
+    "id": "d19",
+    "type": "term",
+    "question": "在外就餐的营养特点是什么？",
+    "expected_source": [
+      "guide_083_"
+    ]
+  },
+  {
+    "id": "d20",
+    "type": "paraphrase",
+    "question": "膝盖不太好的人可以尝试超慢跑吗？",
+    "expected_source": [
+      "guide_017_"
+    ]
+  },
+  {
+    "id": "d21",
+    "type": "term",
+    "question": "超慢跑的“小低高”指什么？",
+    "expected_source": [
+      "guide_017_"
+    ]
+  },
+  {
+    "id": "d22",
+    "type": "term",
+    "question": "给婴儿测体重前要注意什么？",
+    "expected_source": [
+      "guide_114_"
+    ]
+  },
+  {
+    "id": "d23",
+    "type": "numeric",
+    "question": "世界卫生组织建议成年人每天吃糖不超过多少克？",
+    "expected_source": [
+      "guide_015_"
+    ]
+  },
+  {
+    "id": "d24",
+    "type": "numeric",
+    "question": "食品标注低糖，每100克添加糖要低于多少克？",
+    "expected_source": [
+      "guide_015_"
+    ]
+  },
+  {
+    "id": "d25",
+    "type": "paraphrase",
+    "question": "减肥减下来了，为什么之后又胖回去？",
+    "expected_source": [
+      "guide_013_"
+    ]
+  },
+  {
+    "id": "d26",
+    "type": "paraphrase",
+    "question": "标着无糖的食品就可以随便吃吗？",
+    "expected_source": [
+      "guide_015_"
+    ]
+  },
+  {
+    "id": "d27",
+    "type": "term",
+    "question": "肥胖对学生身体有哪些危害？",
+    "expected_source": [
+      "guide_037_"
+    ]
+  },
+  {
+    "id": "d28",
+    "type": "numeric",
+    "question": "国家卫健委发布会上提到的6-17岁儿童青少年超重肥胖率是多少？",
+    "expected_source": [
+      "guide_018_"
+    ]
+  },
+  {
+    "id": "d29",
+    "type": "term",
+    "question": "儿童青少年的隐性饥饿是什么意思？",
+    "expected_source": [
+      "guide_018_"
+    ]
+  },
+  {
+    "id": "d30",
+    "type": "term",
+    "question": "儿童青少年肥胖防控实施方案提出的全国目标是什么？",
+    "expected_source": [
+      "guide_107_"
+    ]
+  }
+]
