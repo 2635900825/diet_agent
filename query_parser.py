@@ -6,7 +6,7 @@ from llm_client import call_model
 
 _DATE_VALUES = ("today", "yesterday", "day_before_yesterday", "all", "unspecified")
 _MEAL_VALUES = ("breakfast", "lunch", "dinner", "snack", "unspecified")
-_ACTION_VALUES = ("calculate", "record", "total")
+_ACTION_VALUES = ("calculate", "record", "total", "correct", "delete")
 _DATE_ZH = {
     "今天": "today", "今日": "today",
     "昨天": "yesterday", "昨日": "yesterday",
@@ -49,7 +49,8 @@ _SYSTEM_PROMPT = """你是食物热量问题的信息抽取器。只输出一个
 
 可用 JSON 结构：
 {{"intent":"calorie"或"other",
- "action":"calculate"|"record"|"total",
+ "action":"calculate"|"record"|"total"|"correct"|"delete",
+ "target_food":"食物名或null",
  "target_date":"today"|"yesterday"|"day_before_yesterday"|"all"|"unspecified",
  "target_meal":"breakfast"|"lunch"|"dinner"|"snack"|"unspecified",
  "items":[{{"food":"食物名","quantity":数字或null,"unit":"单位"或null,"date":"today"|"yesterday"|"day_before_yesterday"|"unspecified","meal":"breakfast"|"lunch"|"dinner"|"snack"|"unspecified"}}]}}
@@ -58,10 +59,12 @@ _SYSTEM_PROMPT = """你是食物热量问题的信息抽取器。只输出一个
 
 规则：
 1. 用户询问食物热量/卡路里/千卡/大卡/能量时 intent=calorie；否则 intent=other。
-2. action 区分三种情况：
+2. action 区分五种情况：
    - "record"：用户在陈述自己已经吃过/喝过什么（例如“我早餐吃了两个鸡蛋”“今天中午吃了100克米饭和100克鸡胸肉”“刚喝了一杯牛奶”）；即使句子后面还问“多少卡”也用 record。
    - "total"：用户没有给出新的真实食物，而是问已有饮食记录合计，例如“今天一共吃了多少热量”“今天早餐摄入了多少千卡”。
    - "calculate"：一般热量询问或假设，例如“一碗米饭多少卡”“如果吃200克鸡胸肉会怎样”“一个苹果多少卡”。
+   - "correct"：用户纠正之前记录的份量或食物，例如“不是两个鸡蛋，是三个”“把早餐的鸡蛋改成3个”“刚才的米饭应该是100克”。items 填纠正后的正确版本。
+   - "delete"：用户要求删除某条餐次记录，例如“删掉昨天晚餐的米饭”“去掉早餐的鸡蛋”。items 留空。
    默认用 calculate。
 3. target_date 是用户最终询问统计的日期范围。明确问“今天吃的热量”时=today；问昨天=yesterday；“昨天和今天一共”=all；没指定日期=unspecified。只有用户明确说出或明显指向日期时才填 today/yesterday，不能仅仅因为提到“早餐”就默认 today。
 4. 每个 item 的 date 是这个食物被吃或所属的日期；不同 food 可以属于不同日期，不要把所有食物都当成同一天。
@@ -70,7 +73,8 @@ _SYSTEM_PROMPT = """你是食物热量问题的信息抽取器。只输出一个
 7. unit 必须保留用户说的量词：克/g/斤/两/个/只/块/碗/杯/份/根/片等。用户说了量词就绝不能填 null；例如“两个鸡蛋”的 unit 是“个”，“一块鸡胸肉”的 unit 是“块”，“200克鸡胸肉”的 unit 是“克”。
 8. 如果用户只说了“一杯/一块/一个/一碗”而没有明确写数字，quantity 填 1。
 9. food 保留用户对食物的称呼，如“鸡胸肉”“鸡蛋”“牛奶”“番茄”；不要擅自改掉，也不要补充用户没有说出的品牌或做法。
-10. target_meal 没指定时填 "unspecified"，不要填 null。只输出 JSON。"""
+10. target_meal 没指定时填 "unspecified"，不要填 null。
+11. target_food 仅用于 correct/delete：指出要修改或删除的旧食物名称（如“鸡蛋”“米饭”）；其他 action 填 null。用户没提具体食物时也可以填 null。只输出 JSON。"""
 
 
 def _coerce_number(value):
@@ -110,6 +114,8 @@ def _normalize(data):
         intent = "calorie"
 
     action = _norm_enum(data.get("action"), _ACTION_VALUES, default="calculate")
+    target_food_raw = data.get("target_food")
+    target_food = target_food_raw.strip() if isinstance(target_food_raw, str) and target_food_raw.strip() else None
     target_date = _norm_enum(data.get("target_date"), _DATE_VALUES, zh_map=_DATE_ZH)
     target_meal = _norm_enum(data.get("target_meal"), _MEAL_VALUES, zh_map=_MEAL_ZH)
 
@@ -154,6 +160,7 @@ def _normalize(data):
     return {
         "intent": intent,
         "action": action,
+        "target_food": target_food,
         "target_date": target_date,
         "target_meal": target_meal,
         "items": items,
@@ -216,6 +223,13 @@ def _repair_from_clauses(result, query):
             matched = [u for v, u in mentions if abs(v - qty) < 1e-6]
             if matched:
                 item["unit"] = matched[0]
+            else:
+                # Correction like “不是两个鸡蛋，是三个”: the new quantity
+                # doesn't equal the old mention, but the unit (个) still comes
+                # from the same clause.
+                units = {u for _, u in mentions}
+                if len(units) == 1:
+                    item["unit"] = next(iter(units))
 
         # LLM gave both null despite one explicit quantity in the clause.
         if qty is None and not unit and len(mentions) == 1:
@@ -238,14 +252,18 @@ _CONSUMPTION_RE = re.compile(
 _HYPOTHETICAL_WORDS = ("如果", "假如", "要是", "假设", "会不会", "会怎样", "会胖吗", "能吃吗", "可以吃吗")
 
 
-def _repair_action(result, query):
-    """Deterministic safety net for common LLM action misclassifications.
+_DELETE_RE = re.compile(r"(删掉|删了|删除|去掉|清除|不要记|取消(?:这条|这条)?记录)")
+_CORRECTION_RE = re.compile(r"(不是.{0,20}?(?:是|而是)|不对|错了|改成|改为|应该是|其实是|更正)")
 
-    - An explicit “我…吃了/喝了…” with concrete items is an ingestion report,
-      even if the sentence also asks “多少卡”. Exclude hypotheticals.
-    - A "total" action with concrete items cannot be a pure memory-total query;
-      treat it as a record/calculate statement instead.
-    """
+
+def _repair_action(result, query):
+    """Deterministic safety net for common LLM action misclassifications."""
+    if _DELETE_RE.search(query):
+        result["action"] = "delete"
+        return result
+    if _CORRECTION_RE.search(query) and result.get("items"):
+        result["action"] = "correct"
+        return result
     if not result.get("items"):
         return result
     if any(w in query for w in _HYPOTHETICAL_WORDS):
@@ -282,6 +300,7 @@ def parse_food_query(query, now=None):
     return {
         "intent": "other",
         "action": "calculate",
+        "target_food": None,
         "target_date": "unspecified",
         "target_meal": "unspecified",
         "items": [],

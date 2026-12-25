@@ -21,3 +21,5 @@ LOG_INTERACTIONS = os.getenv("DIET_AGENT_LOG", "1").strip().lower() not in ("0",
 LOG_DIR = os.getenv("DIET_AGENT_LOG_DIR", str(BASE_DIR / "logs"))
 
 MEAL_STORE_PATH = os.getenv("DIET_MEAL_STORE_PATH", str(BASE_DIR / "data" / "meal_records.json"))
+
+MEAL_MEMORY_ENABLED = os.getenv("DIET_MEAL_MEMORY", "1").strip().lower() not in ("0", "false", "no", "off")

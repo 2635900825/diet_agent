@@ -10,7 +10,7 @@
 | `eval_food_holdout.json` | 曾作为保留集，20 条 | 首次 18/20 暴露 2 个问题；修复后重跑 20/20，**已参与调优，不再是严格盲测集**，保留为回归 |
 | `eval_retrieval_extra.json` | 术语型检索抽查，8 条 | 人工构造的补充抽查 |
 | `logs/interactions.jsonl` | 真实使用记录（本轮新增） | 从现在开始本地积累 |
-| `run_eval_meal_memory.py` | 多轮餐次记忆端到端脚本（22 项检查） | 本轮新增回归 |
+| `run_eval_meal_memory.py` | 多轮餐次记忆端到端脚本（39 项检查，含 v2 纠正/删除/开关/重复/追加） | 本轮新增回归 |
 
 结论：现有分数只能代表“内部合成评测”，不能宣称真实环境通过率。真实评测要等 `logs/interactions.jsonl` 累积并冻结盲测集后再给。
 
