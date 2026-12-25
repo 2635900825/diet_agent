@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Editors
+.idea/
+.vscode/
+
+# Local environments
+.venv/
+venv/
+env/
+
+# Local test/user logs (do not upload to GitHub)
+logs/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets (not used currently)
+.env

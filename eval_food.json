@@ -1,0 +1,13 @@
+[
+  {"id": "food_01", "query": "鸡胸肉100克多少卡？", "expect_kind": "computed", "expected_foods": ["鸡胸脯肉"], "expected_min": 118.0, "expected_max": 118.0},
+  {"id": "food_02", "query": "鸡胸肉200克多少卡？", "expect_kind": "computed", "expected_foods": ["鸡胸脯肉"], "expected_min": 236.0, "expected_max": 236.0},
+  {"id": "food_03", "query": "一碗米饭大概多少热量？", "expect_kind": "computed", "expected_foods": ["米饭（蒸，代表值）"], "expected_min": 174.0, "expected_max": 232.0},
+  {"id": "food_04", "query": "2个鸡蛋多少千卡", "expect_kind": "computed", "expected_foods": ["鸡蛋（代表值）"], "expected_min": 139.0, "expected_max": 139.0},
+  {"id": "food_05", "query": "中午吃了一碗米饭、200克鸡胸肉和2个鸡蛋，一共多少卡？", "expect_kind": "computed", "expected_foods": ["米饭（蒸，代表值）", "鸡胸脯肉", "鸡蛋（代表值）"], "expected_min": 549.0, "expected_max": 607.0},
+  {"id": "food_06", "query": "榴莲披萨多少卡？", "expect_kind": "not_found", "expected_foods": []},
+  {"id": "food_07", "query": "一份沙拉的热量是多少", "expect_kind": "not_found", "expected_foods": []},
+  {"id": "food_08", "query": "300克米饭多少千卡", "expect_kind": "computed", "expected_foods": ["米饭（蒸，代表值）"], "expected_min": 348.0, "expected_max": 348.0},
+  {"id": "food_09", "query": "煮鸡蛋100克多少千卡", "expect_kind": "computed", "expected_foods": ["鸡蛋（煮）"], "expected_min": 143.0, "expected_max": 143.0},
+  {"id": "food_10", "query": "鸡腿肉100克多少卡？", "expect_kind": "computed", "expected_foods": ["鸡腿"], "expected_min": 146.0, "expected_max": 146.0},
+  {"id": "food_11", "query": "鸡胸肉的热量", "expect_kind": "per100_only", "expected_foods": ["鸡胸脯肉"]}
+]

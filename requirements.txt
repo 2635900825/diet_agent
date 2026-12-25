@@ -1,0 +1,11 @@
+# Core runtime (tested with Python 3.14.7 on Windows)
+chromadb==1.5.9
+numpy==2.5.5
+requests==2.34.2
+rank-bm25==0.2.2
+jieba==0.42.1
+
+# Optional: rebuilding the knowledge base / source discovery
+trafilatura==2.4.0
+courlan==1.5.0
+feedparser==6.0.14

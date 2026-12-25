@@ -1,0 +1,1 @@
+python -c "import json; c=json.load(open('candidates.json')); i=json.load(open('ingested_urls.json')); ing={e['url'] for e in i}; overlap=[x['url'] for x in c if x['url'] in ing]; print(f'候选 {len(c)}，与已入库重叠 {len(overlap)}')"

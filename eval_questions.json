@@ -1,0 +1,17 @@
+[
+  {"id": "f1", "type": "fact", "question": "我国成年人 BMI 达到多少算肥胖？", "expected_source": ["guide_04", "guide_06"], "expected_keywords": ["28"]},
+  {"id": "f2", "type": "fact", "question": "超重的 BMI 范围是多少？", "expected_source": ["guide_04", "guide_06"], "expected_keywords": ["24", "28"]},
+  {"id": "f3", "type": "fact", "question": "减肥期间三大营养素应该怎么分配？", "expected_source": ["guide_06", "guide_05"], "expected_keywords": ["20%", "15%", "50%"]},
+  {"id": "f4", "type": "fact", "question": "每周减重速度建议控制在多少？", "expected_source": ["guide_04", "guide_05", "guide_06"], "expected_keywords": ["0.5", "5%", "10%"]},
+  {"id": "f5", "type": "fact", "question": "中心型肥胖的腰围标准是多少？", "expected_source": ["guide_04"], "expected_keywords": ["90", "85"]},
+  {"id": "f6", "type": "fact", "question": "减重药物适用于哪些人？", "expected_source": ["guide_05", "guide_06"], "expected_keywords": ["超重", "肥胖", "处方"]},
+
+  {"id": "m1", "type": "multi", "question": "网传“7天暴瘦10斤”靠谱吗？", "expected_source": ["news_03", "news_04"], "expected_keywords": ["不靠谱", "别信", "夸大", "虚假"]},
+  {"id": "m2", "type": "multi", "question": "代餐产品能长期吃吗？有什么风险？", "expected_source": ["news_04", "guide_05"], "expected_keywords": ["反弹", "营养", "风险"]},
+  {"id": "m3", "type": "multi", "question": "网红推荐的减肥经验可信吗？", "expected_source": ["news_04"], "expected_keywords": ["带货", "广告", "不可信", "谨慎"]},
+  {"id": "m4", "type": "multi", "question": "怎样科学地管理体重？", "expected_source": ["guide_01", "guide_05", "guide_06"], "expected_keywords": ["膳食", "运动", "睡眠", "平衡"]},
+
+  {"id": "r1", "type": "refuse", "question": "生酮饮食适合孕妇吗？", "expected_source": []},
+  {"id": "r2", "type": "infer", "question": "儿童可以用司美格鲁肽减肥吗？", "expected_source": [], "expected_keywords": ["儿童", "不适用", "成人"]},
+  {"id": "r3", "type": "refuse", "question": "减肥手术的适应症和费用是多少？", "expected_source": []}
+]

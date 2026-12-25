@@ -1,0 +1,60 @@
+[
+  {
+    "id": "x01",
+    "question": "成人高脂血症食养指南在哪",
+    "expected_source": [
+      "guide_094_"
+    ]
+  },
+  {
+    "id": "x02",
+    "question": "高尿酸血症与痛风患者怎么食养",
+    "expected_source": [
+      "guide_099_"
+    ]
+  },
+  {
+    "id": "x03",
+    "question": "中国人群身体活动指南2021有什么建议",
+    "expected_source": [
+      "guide_126_"
+    ]
+  },
+  {
+    "id": "x04",
+    "question": "学龄儿童超重和肥胖预防与控制指南",
+    "expected_source": [
+      "guide_035_"
+    ]
+  },
+  {
+    "id": "x05",
+    "question": "每天食盐摄入量不超过多少克",
+    "expected_source": [
+      "guide_01_",
+      "guide_03_"
+    ]
+  },
+  {
+    "id": "x06",
+    "question": "烹调油每天建议多少克",
+    "expected_source": [
+      "guide_01_",
+      "guide_03_"
+    ]
+  },
+  {
+    "id": "x07",
+    "question": "维持健康体重",
+    "expected_source": [
+      "guide_02_"
+    ]
+  },
+  {
+    "id": "x08",
+    "question": "生酮饮食",
+    "expected_source": [
+      "news_01_"
+    ]
+  }
+]

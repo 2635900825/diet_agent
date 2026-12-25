@@ -1,0 +1,221 @@
+[
+  {
+    "id": "h01",
+    "category": "single_grams",
+    "query": "吃掉120克鸡胸脯肉，热量是多少",
+    "expect_kind": "computed",
+    "expected_sources": [
+      "鸡胸脯肉"
+    ],
+    "expected_min": 141.6,
+    "expected_max": 141.6
+  },
+  {
+    "id": "h02",
+    "category": "single_grams",
+    "query": "300毫升牛奶热量",
+    "expect_kind": "computed",
+    "expected_sources": [
+      "纯牛奶（代表值，全脂）"
+    ],
+    "expected_min": 195.0,
+    "expected_max": 195.0
+  },
+  {
+    "id": "h03",
+    "category": "single_grams",
+    "query": "200克土豆的热量",
+    "expect_kind": "computed",
+    "expected_sources": [
+      "马铃薯"
+    ],
+    "expected_min": 162.0,
+    "expected_max": 162.0
+  },
+  {
+    "id": "h04",
+    "category": "portions",
+    "query": "一根香蕉多少卡",
+    "expect_kind": "computed",
+    "expected_sources": [
+      "香蕉"
+    ],
+    "expected_min": 93.0,
+    "expected_max": 111.6
+  },
+  {
+    "id": "h05",
+    "category": "single_grams",
+    "query": "三个鸡蛋多少大卡",
+    "expect_kind": "computed",
+    "expected_sources": [
+      "鸡蛋（代表值）"
+    ],
+    "expected_min": 208.5,
+    "expected_max": 208.5
+  },
+  {
+    "id": "h06",
+    "category": "multi_food",
+    "query": "我早上吃了100克红薯和两个鸡蛋，多少卡",
+    "expect_kind": "computed",
+    "expected_sources": [
+      "甘薯（红心）",
+      "鸡蛋（代表值）"
+    ],
+    "expected_min": 200.0,
+    "expected_max": 200.0
+  },
+  {
+    "id": "h07",
+    "category": "date_scope",
+    "query": "昨天晚饭吃了200克米饭，今天午饭吃了150克鸡胸肉，今天午饭多少热量",
+    "expect_kind": "computed",
+    "expected_sources": [
+      "鸡胸脯肉"
+    ],
+    "expected_min": 177.0,
+    "expected_max": 177.0
+  },
+  {
+    "id": "h08",
+    "category": "multi_food",
+    "query": "一个番茄和一根香蕉一共多少卡",
+    "expect_kind": "computed",
+    "expected_sources": [
+      "番茄",
+      "香蕉"
+    ],
+    "expected_min": 115.5,
+    "expected_max": 141.6
+  },
+  {
+    "id": "h09",
+    "category": "portions",
+    "query": "我吃了两块鸡胸肉大概多少卡",
+    "expect_kind": "computed",
+    "expected_sources": [
+      "鸡胸脯肉"
+    ],
+    "expected_min": 236.0,
+    "expected_max": 354.0
+  },
+  {
+    "id": "h10",
+    "category": "date_scope",
+    "query": "昨天吃了两个水煮蛋，今天吃了100克西兰花，今天吃了多少热量",
+    "expect_kind": "computed",
+    "expected_sources": [
+      "西兰花"
+    ],
+    "expected_min": 27.0,
+    "expected_max": 27.0
+  },
+  {
+    "id": "h11",
+    "category": "multi_food",
+    "query": "早餐吃了半碗米饭和一个苹果，多少卡",
+    "expect_kind": "computed",
+    "expected_sources": [
+      "米饭（蒸，代表值）",
+      "苹果（代表值）"
+    ],
+    "expected_min": 166.5,
+    "expected_max": 222.0
+  },
+  {
+    "id": "h12",
+    "category": "multi_food",
+    "query": "我吃了200克红薯，还有一个苹果，一共多少卡",
+    "expect_kind": "computed",
+    "expected_sources": [
+      "甘薯（红心）",
+      "苹果（代表值）"
+    ],
+    "expected_min": 201.5,
+    "expected_max": 228.0
+  },
+  {
+    "id": "h13",
+    "category": "meal_scope",
+    "query": "我今天午餐吃了100克米饭、80克鸡胸肉和100克西兰花，午餐总热量多少",
+    "expect_kind": "computed",
+    "expected_sources": [
+      "米饭（蒸，代表值）",
+      "鸡胸脯肉",
+      "西兰花"
+    ],
+    "expected_min": 237.4,
+    "expected_max": 237.4
+  },
+  {
+    "id": "h14",
+    "category": "single_grams",
+    "query": "我刚才吃了一个鸡蛋，多少卡",
+    "expect_kind": "computed",
+    "expected_sources": [
+      "鸡蛋（代表值）"
+    ],
+    "expected_min": 69.5,
+    "expected_max": 69.5
+  },
+  {
+    "id": "h15",
+    "category": "date_scope",
+    "query": "昨天早餐吃了100克米饭，今天早餐吃了两个鸡蛋，昨天早餐多少热量",
+    "expect_kind": "computed",
+    "expected_sources": [
+      "米饭（蒸，代表值）"
+    ],
+    "expected_min": 116.0,
+    "expected_max": 116.0
+  },
+  {
+    "id": "h16",
+    "category": "single_grams",
+    "query": "吃了200克苹果多少卡",
+    "expect_kind": "computed",
+    "expected_sources": [
+      "苹果（代表值）"
+    ],
+    "expected_min": 106.0,
+    "expected_max": 106.0
+  },
+  {
+    "id": "h17",
+    "category": "refuse",
+    "query": "我吃了一片面包多少卡",
+    "expect_kind": "not_found"
+  },
+  {
+    "id": "h18",
+    "category": "single_grams",
+    "query": "150克粳米饭的热量是多少",
+    "expect_kind": "computed",
+    "expected_sources": [
+      "粳米饭"
+    ],
+    "expected_min": 177.0,
+    "expected_max": 177.0
+  },
+  {
+    "id": "h19",
+    "category": "portions",
+    "query": "我喝了一杯酸奶，多少卡",
+    "expect_kind": "computed",
+    "expected_sources": [
+      "酸奶（代表值，全脂）"
+    ],
+    "expected_min": 86.0,
+    "expected_max": 129.0
+  },
+  {
+    "id": "h20",
+    "category": "clarify",
+    "query": "我吃了一些菠菜，大概多少卡",
+    "expect_kind": "per100_only",
+    "expected_sources": [
+      "菠菜"
+    ]
+  }
+]
