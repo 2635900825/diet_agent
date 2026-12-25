@@ -6,6 +6,7 @@ from llm_client import call_model
 
 _DATE_VALUES = ("today", "yesterday", "day_before_yesterday", "all", "unspecified")
 _MEAL_VALUES = ("breakfast", "lunch", "dinner", "snack", "unspecified")
+_ACTION_VALUES = ("calculate", "record", "total")
 _DATE_ZH = {
     "今天": "today", "今日": "today",
     "昨天": "yesterday", "昨日": "yesterday",
@@ -48,6 +49,7 @@ _SYSTEM_PROMPT = """你是食物热量问题的信息抽取器。只输出一个
 
 可用 JSON 结构：
 {{"intent":"calorie"或"other",
+ "action":"calculate"|"record"|"total",
  "target_date":"today"|"yesterday"|"day_before_yesterday"|"all"|"unspecified",
  "target_meal":"breakfast"|"lunch"|"dinner"|"snack"|"unspecified",
  "items":[{{"food":"食物名","quantity":数字或null,"unit":"单位"或null,"date":"today"|"yesterday"|"day_before_yesterday"|"unspecified","meal":"breakfast"|"lunch"|"dinner"|"snack"|"unspecified"}}]}}
@@ -56,14 +58,19 @@ _SYSTEM_PROMPT = """你是食物热量问题的信息抽取器。只输出一个
 
 规则：
 1. 用户询问食物热量/卡路里/千卡/大卡/能量时 intent=calorie；否则 intent=other。
-2. target_date 是用户最终询问统计的日期范围。明确问“今天吃的热量”时=today；问昨天=yesterday；“昨天和今天一共”=all；没指定日期=unspecified。只有用户明确说出或明显指向日期时才填 today/yesterday，不能仅仅因为提到“早餐”就默认 today。
-3. 每个 item 的 date 是这个食物被吃或所属的日期；不同 food 可以属于不同日期，不要把所有食物都当成同一天。
-4. 每个 item 的 meal 是餐次：早餐=breakfast，午餐=lunch，晚餐=dinner，加餐/零食=snack，无法判断=unspecified。
-5. quantity 是数字：中文数字转阿拉伯数字（两个→2，三→3，半斤→0.5，二两→2）；没有数量=null。
-6. unit 必须保留用户说的量词：克/g/斤/两/个/只/块/碗/杯/份/根/片等。用户说了量词就绝不能填 null；例如“两个鸡蛋”的 unit 是“个”，“一块鸡胸肉”的 unit 是“块”，“200克鸡胸肉”的 unit 是“克”。
-7. 如果用户只说了“一杯/一块/一个/一碗”而没有明确写数字，quantity 填 1。
-8. food 保留用户对食物的称呼，如“鸡胸肉”“鸡蛋”“牛奶”“番茄”；不要擅自改掉，也不要补充用户没有说出的品牌或做法。
-9. target_meal 没指定时填 "unspecified"，不要填 null。只输出 JSON。"""
+2. action 区分三种情况：
+   - "record"：用户在陈述自己已经吃过/喝过什么（例如“我早餐吃了两个鸡蛋”“今天中午吃了100克米饭和100克鸡胸肉”“刚喝了一杯牛奶”）；即使句子后面还问“多少卡”也用 record。
+   - "total"：用户没有给出新的真实食物，而是问已有饮食记录合计，例如“今天一共吃了多少热量”“今天早餐摄入了多少千卡”。
+   - "calculate"：一般热量询问或假设，例如“一碗米饭多少卡”“如果吃200克鸡胸肉会怎样”“一个苹果多少卡”。
+   默认用 calculate。
+3. target_date 是用户最终询问统计的日期范围。明确问“今天吃的热量”时=today；问昨天=yesterday；“昨天和今天一共”=all；没指定日期=unspecified。只有用户明确说出或明显指向日期时才填 today/yesterday，不能仅仅因为提到“早餐”就默认 today。
+4. 每个 item 的 date 是这个食物被吃或所属的日期；不同 food 可以属于不同日期，不要把所有食物都当成同一天。
+5. 每个 item 的 meal 是餐次：早餐=breakfast，午餐=lunch，晚餐=dinner，加餐/零食=snack，无法判断=unspecified。
+6. quantity 是数字：中文数字转阿拉伯数字（两个→2，三→3，半斤→0.5，二两→2）；没有数量=null。
+7. unit 必须保留用户说的量词：克/g/斤/两/个/只/块/碗/杯/份/根/片等。用户说了量词就绝不能填 null；例如“两个鸡蛋”的 unit 是“个”，“一块鸡胸肉”的 unit 是“块”，“200克鸡胸肉”的 unit 是“克”。
+8. 如果用户只说了“一杯/一块/一个/一碗”而没有明确写数字，quantity 填 1。
+9. food 保留用户对食物的称呼，如“鸡胸肉”“鸡蛋”“牛奶”“番茄”；不要擅自改掉，也不要补充用户没有说出的品牌或做法。
+10. target_meal 没指定时填 "unspecified"，不要填 null。只输出 JSON。"""
 
 
 def _coerce_number(value):
@@ -102,6 +109,7 @@ def _normalize(data):
     if intent not in ("calorie", "other"):
         intent = "calorie"
 
+    action = _norm_enum(data.get("action"), _ACTION_VALUES, default="calculate")
     target_date = _norm_enum(data.get("target_date"), _DATE_VALUES, zh_map=_DATE_ZH)
     target_meal = _norm_enum(data.get("target_meal"), _MEAL_VALUES, zh_map=_MEAL_ZH)
 
@@ -145,6 +153,7 @@ def _normalize(data):
 
     return {
         "intent": intent,
+        "action": action,
         "target_date": target_date,
         "target_meal": target_meal,
         "items": items,
@@ -161,12 +170,12 @@ def _repair_from_clauses(result, query):
     clauses = [c.strip() for c in re.split(r"[，,。；;！？?\n]+", query) if c.strip()]
     date_words = {"昨天": "yesterday", "昨日": "yesterday", "前天": "day_before_yesterday",
                   "今天": "today", "今日": "today"}
-    meal_words = {"早餐": "breakfast", "早饭": "breakfast", "午餐": "lunch", "午饭": "lunch",
-                  "中饭": "lunch", "晚餐": "dinner", "晚饭": "dinner", "加餐": "snack", "零食": "snack"}
+    meal_words = {"早餐": "breakfast", "早饭": "breakfast", "早上": "breakfast", "早晨": "breakfast",
+                  "午餐": "lunch", "午饭": "lunch", "中饭": "lunch", "中午": "lunch",
+                  "晚餐": "dinner", "晚饭": "dinner", "晚上": "dinner", "晚间": "dinner",
+                  "加餐": "snack", "零食": "snack", "下午": "snack"}
 
     for item in result.get("items", []):
-        if item.get("date") not in (None, "unspecified") and item.get("meal") not in (None, "unspecified"):
-            continue
         food = item.get("food", "")
         # Prefer a clause mentioning this food; fall back to any clause with its head characters.
         candidates = [c for c in clauses if food and food in c]
@@ -177,16 +186,20 @@ def _repair_from_clauses(result, query):
         if len(candidates) != 1:
             continue
         text = candidates[0]
-        if item.get("date") in (None, "unspecified"):
-            for w, val in date_words.items():
-                if w in text:
-                    item["date"] = val
-                    break
-        if item.get("meal") in (None, "unspecified"):
-            for w, val in meal_words.items():
-                if w in text:
-                    item["meal"] = val
-                    break
+        # If the clause itself contains a date word, it is authoritative over
+        # the model's guess (the new action-aware prompt occasionally duplicated
+        # "today" onto every item).
+        clause_dates = [val for w, val in date_words.items() if w in text]
+        if clause_dates:
+            item["date"] = clause_dates[0]
+
+        clause_meals = [val for w, val in meal_words.items() if w in text]
+        if clause_meals:
+            item["meal"] = clause_meals[0]
+        else:
+            # The model sometimes guesses snack/dinner with no textual support.
+            # Do not let that pollute meal-scoped meal records.
+            item["meal"] = "unspecified"
 
         # --- quantity / unit consistency against the original clause ---
         mentions = []
@@ -218,6 +231,32 @@ def _repair_from_clauses(result, query):
     return result
 
 
+_CONSUMPTION_RE = re.compile(
+    r"(?:我|早餐|早饭|午餐|午饭|晚餐|晚饭|早上|中午|晚上|刚才|刚刚|今天|昨天)"
+    r"[^，,。；;！？?]{0,20}?(?:吃了|喝了|吃过|喝过)"
+)
+_HYPOTHETICAL_WORDS = ("如果", "假如", "要是", "假设", "会不会", "会怎样", "会胖吗", "能吃吗", "可以吃吗")
+
+
+def _repair_action(result, query):
+    """Deterministic safety net for common LLM action misclassifications.
+
+    - An explicit “我…吃了/喝了…” with concrete items is an ingestion report,
+      even if the sentence also asks “多少卡”. Exclude hypotheticals.
+    - A "total" action with concrete items cannot be a pure memory-total query;
+      treat it as a record/calculate statement instead.
+    """
+    if not result.get("items"):
+        return result
+    if any(w in query for w in _HYPOTHETICAL_WORDS):
+        return result
+    if _CONSUMPTION_RE.search(query):
+        result["action"] = "record"
+    elif result.get("action") == "total":
+        result["action"] = "calculate"
+    return result
+
+
 def parse_food_query(query, now=None):
     """Use the local LLM ONLY for extraction; return validated structured fields.
 
@@ -236,12 +275,13 @@ def parse_food_query(query, now=None):
         try:
             raw = call_model(messages, temperature=0, json_mode=True)
             data = json.loads(raw)
-            return _repair_from_clauses(_normalize(data), query)
+            return _repair_action(_repair_from_clauses(_normalize(data), query), query)
         except Exception as exc:  # malformed JSON or invalid structure
             last_err = f"{type(exc).__name__}: {exc}"
 
     return {
         "intent": "other",
+        "action": "calculate",
         "target_date": "unspecified",
         "target_meal": "unspecified",
         "items": [],

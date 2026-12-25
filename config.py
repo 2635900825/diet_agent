@@ -19,3 +19,5 @@ DEBUG = os.getenv("DIET_AGENT_DEBUG", "0").strip().lower() in ("1", "true", "yes
 # Local-only real-usage logging / feedback for evaluation
 LOG_INTERACTIONS = os.getenv("DIET_AGENT_LOG", "1").strip().lower() not in ("0", "false", "no", "off")
 LOG_DIR = os.getenv("DIET_AGENT_LOG_DIR", str(BASE_DIR / "logs"))
+
+MEAL_STORE_PATH = os.getenv("DIET_MEAL_STORE_PATH", str(BASE_DIR / "data" / "meal_records.json"))

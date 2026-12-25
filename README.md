@@ -10,6 +10,7 @@
 - **食物热量估算**：内置 1677 条食物成分数据；支持常见数量、克/斤/两/个/块/碗/杯/毫升等单位，按份量计算热量并给出算式。
 - **复杂问句解析**：由本地 `qwen2.5:7b` 抽取食物、数量、单位、日期、餐次，再由 Python 校验和计算热量（模型不负责算数）。
 - **多轮对话**：支持简单追问（例如“那200克呢”）。
+- **多轮餐次记忆（本地）**：说“我早餐吃了两个鸡蛋”会记入本地餐次记录；之后问“今天吃了多少热量？”可按日期/餐次汇总，支持 `/meals`、`/undo`。
 - **本地反馈日志**：每一步回答可记录，方便真实用户测试后评估（`/fb 1-7`）。
 
 ## 当前限制
@@ -17,7 +18,7 @@
 - 仅支持中文问法，对复杂口语、长段落自然语言仍会出错或要求澄清。
 - 复合菜/外卖菜品（“西红柿炒鸡蛋”“一份沙拉”“一杯奶茶”）一般不会拆分计算，会明确拒答或要求更具体的食材和克数。
 - 家用份量是常见近似值（例如 1 个鸡蛋≈50克、1 块鸡胸肉≈100–150克、一碗米饭≈150–200克），不是成分表原始数据；回答中会标注“估算”。
-- 目前不能跨会话持久化饮食记录；“今天吃了多少”只能依据当前这句话里提到的食物。
+- 自动记账依赖语义识别：只有明确陈述“我…吃了/喝了…”才记录；假设问题不记。当前只支持撤销最近一批，**定向纠正“不是两个，是三个”尚未实现**。
 - 需要本机安装 Ollama 并运行；CPU 推理会很慢，推荐有 NVIDIA GPU（参考：RTX 5070 12GB 上同时加载两个模型约占用 6.6GB 显存）。
 - 回答主要依据自带知识库和食物成分表；超出范围的内容应当拒答，但模型偶尔可能过度拒答或表述不准确。
 
@@ -73,6 +74,10 @@ exit / q              退出
 /fb 5                 不该回答/无依据
 /fb 6                 文档回答不相关
 /fb 7 备注文字         其他，可附备注
+/meals                查看今天已记录的餐次与合计
+/meals yesterday      查看昨天
+/meals all            查看全部记录
+/undo                 撤销最近一批餐次记录
 ```
 
 示例：
@@ -93,6 +98,7 @@ exit / q              退出
 | `DIET_OLLAMA_URL` | `http://127.0.0.1:11434/api/chat` | 改为远程 Ollama 地址（可选） |
 | `DIET_MODEL` | `qwen2.5:7b` | 换对话模型 |
 | `DIET_EMBED_MODEL` | `bge-m3` | 换嵌入模型（更换后需重建库） |
+| `DIET_MEAL_STORE_PATH` | `项目目录/data/meal_records.json` | 餐次记录保存位置 |
 
 PowerShell 临时设置：
 
@@ -107,6 +113,7 @@ $env:DIET_AGENT_LOG = "0"
 - 内容包含：用户原话、解析结果、检索来源、回答、耗时；`/fb` 反馈会关联到对应的 `query_id`。
 - 日志写入前会屏蔽手机号、邮箱、18 位身份证号。
 - 如不想记录：运行前设置 `DIET_AGENT_LOG=0`。
+- 餐次记录（`data/meal_records.json`）是另一份本地数据；不需要可删除，或用 `DIET_MEAL_STORE_PATH` 改路径。
 - 查看汇总：
 
 ```powershell
@@ -122,6 +129,7 @@ python review_interaction_logs.py --export logs/review_queue.jsonl --unlabeled-o
 - `food_composition_full.csv`：食物成分表源数据（用于 `food_ingest.py` 重建）。
 - `articles_dirty/`、`articles/`：知识库文档文本。
 - `logs/`：运行时生成，已在 `.gitignore` 中忽略。
+- `data/meal_records.json`：本地餐次记录（自动记账后生成），已在 `.gitignore` 中忽略。
 
 ## 评测脚本（开发用）
 
@@ -141,6 +149,9 @@ python run_eval_food_real.py eval_food_holdout.json
 
 # 术语型检索抽查
 python run_eval_retrieval_extra.py
+
+# 多轮餐次记忆端到端评测
+python run_eval_meal_memory.py
 ```
 
 说明：当前这些评测集主要是内部合成/回归集。`eval_food_holdout.json` 曾经是保留集，但首次 18/20 后用来调过修复，**不再是严格盲测集**。真实用户评测流程见 `EVALUATION_PROTOCOL.md`。
@@ -160,6 +171,7 @@ memory.py               滚动摘要工作记忆
 prompts.py              RAG 系统提示词
 interaction_logger.py   本地日志 / 反馈事件
 review_interaction_logs.py  日志汇总 / 导出
+meal_store.py           多轮餐次记录 / 日期餐次汇总 / undo
 ollama_check.py         启动时检查 Ollama 与模型
 config.py               路径、模型与环境变量
 EVALUATION_PROTOCOL.md  评测文件定位与盲测流程

@@ -22,3 +22,5 @@ Thumbs.db
 
 # Secrets (not used currently)
 .env
+# Local structured meal records
+data/

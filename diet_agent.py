@@ -17,8 +17,14 @@ from interaction_logger import (
 )
 from config import DEBUG
 from ollama_check import check_ollama_ready
+from meal_store import (
+    add_records_from_result,
+    format_records,
+    summarize_meals,
+    undo_last_batch,
+)
 
-FOOD_TRIGGER_WORDS = ("热量", "卡路里", "千卡", "大卡", "kcal", "多少卡")
+FOOD_TRIGGER_WORDS = ("热量", "卡路里", "千卡", "大卡", "kcal", "多少卡", "吃了", "喝了", "吃过", "喝过")
 
 
 def _debug(message):
@@ -61,7 +67,8 @@ def main():
             continue
 
         if low in ("/help", "help"):
-            print("命令：exit 退出；/fb <1-7> [备注] 给上一条回答反馈；/fb 查看反馈码；/last 查看上一条 query_id\n")
+            print("命令：exit 退出；/meals [today|yesterday|all] 查看餐次记录；/undo 撤销最近一条记录；")
+            print("      /fb <1-7> [备注] 给上一条回答反馈；/fb 查看反馈码；/last 查看上一条 query_id\n")
             continue
         if low == "/fb":
             _print_feedback_help()
@@ -89,6 +96,26 @@ def main():
         if low == "/last":
             print(f"上一条 query_id：{last_query_id or '无'}\n")
             continue
+        if low == "/meals" or low.startswith("/meals "):
+            parts = low.split(maxsplit=1)
+            scope_raw = parts[1].strip() if len(parts) > 1 else "today"
+            scope_map = {"today": "today", "今天": "today", "yesterday": "yesterday",
+                         "昨天": "yesterday", "all": "all", "全部": "all", "全部日期": "all"}
+            scope = scope_map.get(scope_raw)
+            if not scope:
+                print("用法：/meals [today|yesterday|all]\n")
+                continue
+            summary_result = summarize_meals({"target_date": scope, "target_meal": "unspecified"})
+            print(summary_result["text"] + "\n")
+            continue
+        if low == "/undo":
+            removed = undo_last_batch()
+            if removed:
+                print(f"[已撤销] 删除了最近 {len(removed)} 条餐次记录：")
+                print(format_records(removed) + "\n")
+            else:
+                print("餐次记录里没有可撤销的内容。\n")
+            continue
 
         total_t0 = time.perf_counter()
 
@@ -112,22 +139,43 @@ def main():
             parse_t0 = time.perf_counter()
             parsed_query = parse_food_query(search_query)
             _debug(f"[耗时] 语义解析 {time.perf_counter() - parse_t0:.2f}s")
+            saved_records = []
+
             if parsed_query.get("parse_error"):
                 _debug("[解析] 结构化解析失败，回退旧正则解析")
                 result = answer_food_query(search_query)
             else:
+                action = parsed_query.get("action", "calculate")
                 _debug(
-                    "[解析] intent=%s target_date=%s target_meal=%s items=%s"
-                    % (parsed_query["intent"], parsed_query["target_date"],
+                    "[解析] action=%s intent=%s target_date=%s target_meal=%s items=%s"
+                    % (action, parsed_query["intent"], parsed_query["target_date"],
                        parsed_query["target_meal"],
                        [(it["food"], it["quantity"], it["unit"], it["date"], it["meal"])
                         for it in parsed_query["items"]])
                 )
-                result = answer_food_query(search_query, parsed_query=parsed_query)
+                if action == "total":
+                    result = summarize_meals(parsed_query)
+                else:
+                    result = answer_food_query(search_query, parsed_query=parsed_query)
+                    if action == "record" and result.get("ok") and result.get("kind") == "computed":
+                        # Record ALL actually eaten items, even when the displayed answer
+                        # is scoped to one date/meal (e.g. "昨天…今天早餐多少热量").
+                        record_query = parsed_query
+                        record_result = result
+                        if parsed_query.get("target_date") != "unspecified" or parsed_query.get("target_meal") != "unspecified":
+                            record_query = dict(parsed_query)
+                            record_query["target_date"] = "unspecified"
+                            record_query["target_meal"] = "unspecified"
+                            record_result = answer_food_query(search_query, parsed_query=record_query)
+                        if record_result.get("ok") and record_result.get("kind") == "computed":
+                            saved_records = add_records_from_result(record_query, record_result)
 
             _debug(f"[耗时] 语义解析+食物查找与计算 {time.perf_counter() - calc_t0:.2f}s")
 
             answer = result["text"]
+            if saved_records:
+                saved_names = "、".join(f"{r['input']} {r.get('amount_text', '')}".strip() for r in saved_records)
+                answer += f"\n[已记录] {len(saved_records)} 项：{saved_names}（输入 /meals 查看今日合计，/undo 可撤销）"
             print(f"助手：{answer}")
             if result["sources"]:
                 print(f"  [来源] 食物成分表: {' | '.join(result['sources'])}\n")
